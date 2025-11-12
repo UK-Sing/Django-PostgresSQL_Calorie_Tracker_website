@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calorie Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 300;
+        }
+
+        .demo-badge {
+            background: #f39c12;
+            padding: 6px 12px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Dashboard Summary */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            border-left: 4px solid #3498db;
+        }
+
+        .card.success { border-left-color: #27ae60; }
+        .card.warning { border-left-color: #f39c12; }
+        .card.danger { border-left-color: #e74c3c; }
+
+        .card h3 {
+            font-size: 14px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: 300;
+            color: #2c3e50;
+        }
+
+        .card .sub {
+            font-size: 13px;
+            color: #95a5a6;
+            margin-top: 5px;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #ecf0f1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
+            font-weight: 400;
+            color: #2c3e50;
+        }
+
+        .panel-body {
+            padding: 20px;
+        }
+
+        /* AI Food Entry */
+        .ai-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .ai-input-group textarea {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        /* Meal Type Selector */
+        .meal-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meal-type-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ecf0f1;
+            background: white;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .meal-type-btn.active {
+            border-color: #3498db;
+            background: #ebf5fb;
+            color: #3498db;
+            font-weight: 600;
+        }
+
+        /* Analysis Result */
+        .analysis-result {
+            border: 2px solid #3498db;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #ebf5fb;
+        }
+
+        .analysis-result h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .nutrition-item {
+            background: white;
+            padding: 10px;
+            border-radius: 3px;
+            text-align: center;
+        }
+
+        .nutrition-item .label {
+            font-size: 11px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .nutrition-item .value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* Ingredients List */
+        .ingredients-list {
+            background: white;
+            padding: 15px;
+            border-radius: 3px;
+            margin-top: 10px;
+        }
+
+        .ingredients-list h5 {
+            font-size: 13px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .ingredient-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Food Entries Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            text-align: left;
+            padding: 12px;
+            background: #ecf0f1;
+            font-weight: 600;
+            font-size: 13px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 14px;
+        }
+
+        table tr:hover {
+            background: #f9f9f9;
+        }
+
+        .meal-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .meal-badge.breakfast { background: #fff3cd; color: #856404; }
+        .meal-badge.lunch { background: #d1ecf1; color: #0c5460; }
+        .meal-badge.dinner { background: #f8d7da; color: #721c24; }
+        .meal-badge.snack { background: #d4edda; color: #155724; }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 30px;
+            background: #ecf0f1;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #27ae60, #2ecc71);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .progress-fill.over {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+
+        .spinner {
+            border: 3px solid #ecf0f1;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Tips Sidebar */
+        .tip-card {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 4px solid #f39c12;
+        }
+
+        .tip-card h4 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .tip-card p {
+            font-size: 13px;
+            color: #856404;
+            line-height: 1.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .nutrition-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Demo Examples */
+        .demo-examples {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 3px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+
+        .demo-examples h5 {
+            font-size: 12px;
+            color: #0c5460;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .example-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .example-chip {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .example-chip:hover {
+            background: #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Calorie Tracker</h1>
+            <div class="demo-badge">DEMO MODE</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card">
+                <h3>Calories Consumed</h3>
+                <div class="value" id="caloriesConsumed">0</div>
+                <div class="sub">of <span id="calorieGoal">2000</span> goal</div>
+            </div>
+            <div class="card success">
+                <h3>Calories Burned</h3>
+                <div class="value" id="caloriesBurned">0</div>
+                <div class="sub">from exercise</div>
+            </div>
+            <div class="card warning">
+                <h3>Net Calories</h3>
+                <div class="value" id="netCalories">0</div>
+                <div class="sub"><span id="remaining">2000</span> remaining</div>
+            </div>
+            <div class="card danger">
+                <h3>Protein Today</h3>
+                <div class="value" id="proteinToday">0g</div>
+                <div class="sub">C: <span id="carbsToday">0g</span> | F: <span id="fatToday">0g</span></div>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="panel">
+            <div class="panel-body">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column -->
+            <div>
+                <!-- AI Food Entry -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Log Food with AI</h2>
+                    </div>
+                    <div class="panel-body">
+                        <div class="demo-examples">
+                            <h5>Try these examples:</h5>
+                            <div class="example-chips">
+                                <span class="example-chip" onclick="fillExample('chicken tikka masala with basmati rice')">Chicken Tikka Masala</span>
+                                <span class="example-chip" onclick="fillExample('2 scrambled eggs with whole wheat toast')">Eggs & Toast</span>
+                                <span class="example-chip" onclick="fillExample('Big Mac meal with large fries')">Big Mac Meal</span>
+                                <span class="example-chip" onclick="fillExample('protein shake with banana and peanut butter')">Protein Shake</span>
+                                <span class="example-chip" onclick="fillExample('grilled chicken salad with olive oil')">Chicken Salad</span>
+                            </div>
+                        </div>
+
+                        <div class="ai-input-group">
+                            <textarea id="foodDescription" placeholder="Describe what you ate... e.g., 'chicken tikka masala with rice' or '2 scrambled eggs with toast'"></textarea>
+                            <button class="btn btn-primary" onclick="analyzeFood()">Analyze</button>
+                        </div>
+
+                        <div class="meal-type-selector">
+                            <button class="meal-type-btn active" data-meal="breakfast">Breakfast</button>
+                            <button class="meal-type-btn" data-meal="lunch">Lunch</button>
+                            <button class="meal-type-btn" data-meal="dinner">Dinner</button>
+                            <button class="meal-type-btn" data-meal="snack">Snack</button>
+                        </div>
+
+                        <div id="analysisResult" class="hidden"></div>
+                        <div id="analysisLoading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>Analyzing with AI...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Entries -->
+                <div class="panel" style="margin-top: 20px;">
+                    <div class="panel-header">
+                        <h2>Today's Food Log</h2>
+                        <button class="btn btn-sm btn-primary" onclick="loadTodayEntries()">Refresh</button>
+                    </div>
+                    <div class="panel-body">
+                        <div id="entriesLoading" class="loading hidden">
+                            <div class="spinner"></div>
+                        </div>
+                        <table id="entriesTable">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Food</th>
+                                    <th>Meal</th>
+                                    <th>Servings</th>
+                                    <th>Calories</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="entriesBody">
+                                <tr>
+                                    <td colspan="6" style="text-align: center; color: #7f8c8d;">No entries for today - try analyzing some food!</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column - Tips -->
+            <div>
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Nutrition Tips</h2>
+                        <button class="btn btn-sm btn-success" onclick="loadTips()">New Tips</button>
+                    </div>
+                    <div class="panel-body" id="tipsContainer">
+                        <div class="tip-card">
+                            <h4>Protein for Weight Loss</h4>
+                            <p>High-protein foods help you feel fuller longer. Aim for 0.8-1g per pound of body weight.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>Stay Hydrated</h4>
+                            <p>Drink at least 8 glasses of water daily. Sometimes thirst is mistaken for hunger.</p>
+                        </div>
+                        <div class="tip-card">
+                            <h4>Fiber Keeps You Full</h4>
+                            <p>Foods high in fiber promote satiety. Aim for 25-35g daily.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - UPDATE THIS WITH YOUR API URL
+        const API_URL = 'http://localhost:8000/api';
+        
+        // Get CSRF token from cookie
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+        
+        // Auth token - Get from localStorage or prompt user to login
+        let authToken = localStorage.getItem('authToken') || null;
+        let selectedMealType = 'breakfast';
+        let currentAnalysis = null;
+        
+        // Check if user is authenticated
+        function checkAuth() {
+            if (!authToken) {
+                const message = 'You need to login first. Please create a user account via Django admin or API.';
+                console.warn(message);
+                // For demo purposes, we'll show a warning but allow viewing the interface
+                document.querySelector('.demo-badge').textContent = 'DEMO - LOGIN REQUIRED';
+                document.querySelector('.demo-badge').style.background = '#e74c3c';
+            }
+        }
+        
+        checkAuth();
+
+        // Meal Type Selection
+        document.querySelectorAll('.meal-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.meal-type-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedMealType = this.dataset.meal;
+            });
+        });
+
+        // Fill Example
+        function fillExample(text) {
+            document.getElementById('foodDescription').value = text;
+        }
+
+        // Analyze Food with AI
+        async function analyzeFood() {
+            const description = document.getElementById('foodDescription').value.trim();
+            if (!description) {
+                alert('Please enter a food description');
+                return;
+            }
+
+            document.getElementById('analysisLoading').classList.remove('hidden');
+            document.getElementById('analysisResult').classList.add('hidden');
+
+            try {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                };
+                if (authToken) {
+                    headers['Authorization'] = `Token ${authToken}`;
+                }
+                
+                const response = await fetch(`${API_URL}/ai/analyze-food/`, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({ description })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                currentAnalysis = data.analysis;
+                displayAnalysis(data.analysis);
+            } catch (error) {
+                alert('Error analyzing food: ' + error.message + '\n\nMake sure your Django server is running and the API endpoint is accessible.');
+                console.error('Error:', error);
+            } finally {
+                document.getElementById('analysisLoading').classList.add('hidden');
+            }
+        }
+
+        function displayAnalysis(analysis) {
+            const nutrition = analysis.total_nutrition;
+            
+            // Build ingredients list
+            let ingredientsHtml = '';
+            if (analysis.ingredients && analysis.ingredients.length > 0) {
+                ingredientsHtml = `
+                    <div class="ingredients-list">
+                        <h5>Ingredients Breakdown</h5>
+                        ${analysis.ingredients.map(ing => `
+                            <div class="ingredient-item">
+                                <span>${ing.name} (${ing.quantity})</span>
+                                <span><strong>${Math.round(ing.calories)}</strong> cal</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div class="analysis-result">
+                    <h4>${analysis.meal_name}</h4>
+                    <p style="font-size: 13px; color: #7f8c8d; margin-bottom: 10px;">
+                        ${analysis.category} • ${analysis.estimated_serving_size}
+                        ${analysis.confidence_level ? `• Confidence: ${analysis.confidence_level}` : ''}
+                    </p>
+                    <div class="nutrition-grid">
+                        <div class="nutrition-item">
+                            <div class="label">Calories</div>
+                            <div class="value">${Math.round(nutrition.calories)}</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="label">Protein</div>
+                            <div class="value">${Math.round(nutrition.protein)}g</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="label">Carbs</div>
+                            <div class="value">${Math.round(nutrition.carbohydrates)}g</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="label">Fat</div>
+                            <div class="value">${Math.round(nutrition.fat)}g</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="label">Fiber</div>
+                            <div class="value">${Math.round(nutrition.fiber)}g</div>
+                        </div>
+                        <div class="nutrition-item">
+                            <div class="label">Sugar</div>
+                            <div class="value">${Math.round(nutrition.sugar || 0)}g</div>
+                        </div>
+                    </div>
+                    ${ingredientsHtml}
+                    <button class="btn btn-success" onclick="quickLogFood()" style="width: 100%; margin-top: 10px;">
+                        Log as ${selectedMealType.charAt(0).toUpperCase() + selectedMealType.slice(1)}
+                    </button>
+                </div>
+            `;
+            document.getElementById('analysisResult').innerHTML = html;
+            document.getElementById('analysisResult').classList.remove('hidden');
+        }
+
+        // Quick Log Food
+        async function quickLogFood() {
+            const description = document.getElementById('foodDescription').value.trim();
+
+            try {
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                };
+                if (authToken) {
+                    headers['Authorization'] = `Token ${authToken}`;
+                }
+                
+                const response = await fetch(`${API_URL}/ai/quick-log/`, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify({
+                        description,
+                        meal_type: selectedMealType
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+
+                document.getElementById('foodDescription').value = '';
+                document.getElementById('analysisResult').classList.add('hidden');
+                
+                // Reload data
+                await loadTodayEntries();
+                await loadDailySummary();
+                
+                alert('Food logged successfully!');
+            } catch (error) {
+                alert('Error logging food: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // Load Daily Summary
+        async function loadDailySummary() {
+            try {
+                const headers = {};
+                if (authToken) {
+                    headers['Authorization'] = `Token ${authToken}`;
+                }
+                
+                const response = await fetch(`${API_URL}/dashboard/daily_summary/`, {
+                    headers: headers
+                });
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+                
+                document.getElementById('caloriesConsumed').textContent = Math.round(data.total_calories_consumed);
+                document.getElementById('caloriesBurned').textContent = data.total_calories_burned;
+                document.getElementById('netCalories').textContent = Math.round(data.net_calories);
+                document.getElementById('calorieGoal').textContent = data.calorie_goal;
+                document.getElementById('remaining').textContent = Math.round(data.calories_remaining);
+                document.getElementById('proteinToday').textContent = Math.round(data.protein) + 'g';
+                document.getElementById('carbsToday').textContent = Math.round(data.carbohydrates) + 'g';
+                document.getElementById('fatToday').textContent = Math.round(data.fat) + 'g';
+
+                // Update progress bar
+                const percentage = Math.min((data.net_calories / data.calorie_goal) * 100, 100);
+                const progressFill = document.getElementById('progressFill');
+                progressFill.style.width = percentage + '%';
+                progressFill.textContent = Math.round(percentage) + '%';
+                progressFill.classList.toggle('over', percentage > 100);
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+
+        // Load Today's Entries
+        async function loadTodayEntries() {
+            document.getElementById('entriesLoading').classList.remove('hidden');
+
+            try {
+                const headers = {};
+                if (authToken) {
+                    headers['Authorization'] = `Token ${authToken}`;
+                }
+                
+                const response = await fetch(`${API_URL}/food-entries/today/`, {
+                    headers: headers
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load entries');
+                }
+
+                const data = await response.json();
+                displayEntries(data.entries);
+            } catch (error) {
+                console.error('Error loading entries:', error);
+            } finally {
+                document.getElementById('entriesLoading').classList.add('hidden');
+            }
+        }
+
+        function displayEntries(entries) {
+            const tbody = document.getElementById('entriesBody');
+            
+            if (entries.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: #7f8c8d;">No entries for today - try analyzing some food!</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = entries.map(entry => `
+                <tr>
+                    <td>${new Date(entry.consumed_at).toLocaleTimeString('en-US', {hour: '2-digit', minute: '2-digit'})}</td>
+                    <td>${entry.food.name}</td>
+                    <td><span class="meal-badge ${entry.meal_type}">${entry.meal_type}</span></td>
+                    <td>${entry.servings}x</td>
+                    <td><strong>${Math.round(entry.total_calories)}</strong> cal</td>
+                    <td>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEntry(${entry.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Delete Entry
+        async function deleteEntry(id) {
+            if (!confirm('Delete this entry?')) return;
+
+            try {
+                const headers = {
+                    'X-CSRFToken': csrftoken
+                };
+                if (authToken) {
+                    headers['Authorization'] = `Token ${authToken}`;
+                }
+                
+                const response = await fetch(`${API_URL}/food-entries/${id}/`, {
+                    method: 'DELETE',
+                    headers: headers
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete');
+                }
+
+                await loadTodayEntries();
+                await loadDailySummary();
+            } catch (error) {
+                alert('Error deleting entry: ' + error.message);
+            }
+        }
+
+        // Load Tips
+        async function loadTips() {
+            try {
+                const headers = {};
+                if (authToken) {
+                    headers['Authorization'] = `Token ${authToken}`;
+                }
+                
+                const response = await fetch(`${API_URL}/nutrition-tips/random/?count=3`, {
+                    headers: headers
+                });
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+                displayTips(data.tips);
+            } catch (error) {
+                console.error('Error loading tips:', error);
+            }
+        }
+
+        function displayTips(tips) {
+            const container = document.getElementById('tipsContainer');
+            container.innerHTML = tips.map(tip => `
+                <div class="tip-card">
+                    <h4>${tip.title}</h4>
+                    <p>${tip.content}</p>
+                </div>
+            `).join('');
+        }
+
+        // Initial load
+        loadDailySummary();
+        loadTodayEntries();
+    </script>
+</body>
+</html>
