@@ -117,7 +117,7 @@ USE_I18N = True
 USE_TZ = True
 
 # Google Gemini API Configuration
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyBMahxgl5xdlDu_4ScX6byPqpvPP7XylsM')
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '<actual-gemini-api-key-here>')
 
 # Gemini API Settings
 
